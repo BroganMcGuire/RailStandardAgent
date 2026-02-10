@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rail Standards AI Agent</title>
+    <link rel="stylesheet" href="styles.css">
+    
+    <!-- PDF.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    
+    <!-- TensorFlow.js for embeddings -->
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.11.0"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/universal-sentence-encoder@1.3.3"></script>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🚂 Rail Standards AI Agent</h1>
+            <p class="subtitle">Ask questions about rail standards - answers based solely on your documents</p>
+        </header>
+
+        <!-- API Key Section -->
+        <section class="card" id="api-key-section">
+            <h2>🔑 Step 1: Configure API Key</h2>
+            <div class="info-box">
+                <p><strong>Get your GitHub API key:</strong></p>
+                <ol>
+                    <li><a href="https://github.com/settings/tokens" target="_blank">Go to GitHub Personal Access Tokens</a></li>
+                    <li>Click "Generate new token (classic)"</li>
+                    <li>Select scopes: <code>copilot</code> or <code>repo</code></li>
+                    <li>Copy the token and paste below</li>
+                </ol>
+                <p class="note">🔒 Your API key is stored locally in your browser only</p>
+            </div>
+            
+            <div class="input-group">
+                <input 
+                    type="password" 
+                    id="api-key-input" 
+                    placeholder="ghp_xxxxxxxxxxxxxxxxxxxx"
+                    autocomplete="off"
+                />
+                <button onclick="saveApiKey()" class="btn btn-primary">Save API Key</button>
+            </div>
+            <div id="api-key-status" class="status"></div>
+            
+            <details class="advanced-settings">
+                <summary>Advanced Settings</summary>
+                <div class="input-group">
+                    <label>API Endpoint:</label>
+                    <input 
+                        type="text" 
+                        id="api-endpoint" 
+                        value="https://api.githubcopilot.com/chat/completions"
+                        placeholder="API endpoint URL"
+                    />
+                </div>
+                <div class="input-group">
+                    <label>Model:</label>
+                    <select id="model-select">
+                        <option value="gpt-4o">GPT-4o (Copilot)</option>
+                        <option value="gpt-4">GPT-4 (Copilot)</option>
+                        <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
+                    </select>
+                </div>
+            </details>
+        </section>
+
+        <!-- Document Upload Section -->
+        <section class="card" id="upload-section">
+            <h2>📄 Step 2: Upload Rail Standards PDFs</h2>
+            
+            <div class="upload-area" id="upload-area">
+                <input 
+                    type="file" 
+                    id="pdf-upload" 
+                    accept=".pdf" 
+                    multiple 
+                    style="display: none;"
+                    onchange="handleFileUpload(event)"
+                />
+                <div class="upload-prompt" onclick="document.getElementById('pdf-upload').click()">
+                    <span class="upload-icon">📁</span>
+                    <p>Click to upload PDFs or drag and drop here</p>
+                    <p class="note">Multiple files supported</p>
+                </div>
+            </div>
+            
+            <div id="file-list" class="file-list"></div>
+            
+            <button 
+                onclick="processDocuments()" 
+                class="btn btn-success"
+                id="process-btn"
+                disabled
+            >
+                Index Documents
+            </button>
+            
+            <div id="processing-status" class="status"></div>
+            <div id="progress-container" class="progress-container" style="display: none;">
+                <div class="progress-bar" id="progress-bar"></div>
+                <div class="progress-text" id="progress-text">0%</div>
+            </div>
+        </section>
+
+        <!-- Chat Section -->
+        <section class="card" id="chat-section">
+            <h2>💬 Step 3: Ask Questions</h2>
+            
+            <div id="chat-container" class="chat-container">
+                <div class="chat-message system">
+                    <p>👋 Welcome! Upload your rail standards PDFs and index them, then ask me any questions about the standards.</p>
+                </div>
+            </div>
+            
+            <div class="input-group chat-input-group">
+                <input 
+                    type="text" 
+                    id="question-input" 
+                    placeholder="e.g., What are the clearance requirements for overhead lines?"
+                    disabled
+                    onkeypress="if(event.key === 'Enter') askQuestion()"
+                />
+                <button 
+                    onclick="askQuestion()" 
+                    class="btn btn-primary"
+                    id="ask-btn"
+                    disabled
+                >
+                    Ask
+                </button>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer>
+            <p>Built with ❤️ for rail safety | <a href="https://github.com/BroganMcGuire/RailStandardAgent" target="_blank">View on GitHub</a></p>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="config.js"></script>
+    <script src="pdf-processor.js"></script>
+    <script src="vector-store.js"></script>
+    <script src="copilot-client.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
